@@ -1,0 +1,59 @@
+# FormaView
+
+Penampil JSON, Markdown, CSV, dan TSV dalam satu ekstensi Manifest V3. JSON dan Markdown memakai renderer [JSONView](https://github.com/bhollis/jsonview) dan [Markdown Viewer](https://github.com/simov/markdown-viewer). Target: Chrome/Chromium, Edge, dan Brave versi modern. Semua pemrosesan dokumen berlangsung lokal, tanpa backend.
+
+## Build dan pasang
+
+Prasyarat: Node.js 22+, npm, dan `unzip`.
+
+```sh
+npm ci
+npm run check
+npm run build
+npm test
+```
+
+1. Buka `chrome://extensions` (Edge: `edge://extensions`).
+2. Aktifkan **Developer mode**.
+3. Pilih **Load unpacked**, lalu direktori `dist/` pada proyek ini.
+4. Untuk file lokal, buka Details ekstensi dan aktifkan **Allow access to file URLs**.
+5. Nonaktifkan ekstensi JSONView/Markdown Viewer lama agar tidak merender dokumen yang sama dua kali.
+
+Build memakai snapshot sumber lokal dan bundle resmi Markdown Viewer yang checksum-nya diverifikasi. Tidak mengunduh kode saat ekstensi berjalan. `dist/` merupakan hasil build dan dibuat ulang oleh `npm run build`.
+
+## Penggunaan
+
+- **JSON:** buka URL dengan `Content-Type: application/json` atau `application/*+json`, atau file lokal `.json`. Objek/array dapat diklik untuk collapse/expand. Tombol **Raw**, **Collapse all**, **Expand all**, dan **Settings** tersedia di atas dokumen. JSON salah tetap menampilkan sumber dan pesan error. Angka besar dipertahankan oleh renderer JSONView.
+- **Pengaturan JSON:** tombol **Settings** pada dokumen JSON atau **JSON Settings** pada popup membuka tab JSON di halaman pengaturan gabungan. Pilih tema System/Light/Dark, ukuran font 10–32 px, collapse awal, dan tanda kutip nama properti. Klik **Save JSON settings**, lalu reload dokumen JSON; **Reset JSON settings** hanya mereset preferensi JSON, tidak mengubah Markdown.
+- **Salin dan pencarian JSON:** salin dokumen asli tanpa pembulatan angka, pilih properti untuk menyalin nilai/path, dan cari teks dengan navigasi hasil. Hasil dalam objek ter-collapse dibuka agar terlihat.
+- **CSV/TSV:** URL CSV/TSV ditampilkan sebagai tabel. Pilih delimiter dan apakah baris pertama merupakan header; lihat tabel atau sumber teks. Field berkutip, newline dalam field, dan kutip ganda didukung. Input rusak menampilkan error tanpa membuang sumber; sel tidak dieksekusi sebagai HTML atau formula. Untuk file lokal gunakan **Open CSV/TSV** pada popup atau kartu CSV/TSV di General: Chrome mengunduh URL `file:` CSV sebelum content script berjalan. File pilihan diproses lokal, tidak diunggah.
+- **Markdown lokal:** buka file `.md`/`.markdown` setelah izin file diaktifkan.
+- **Markdown remote:** klik ikon ekstensi → **Settings** → **Site Access**, tambahkan origin, kemudian reload dokumen. Default-nya hanya Markdown lokal yang aktif. Deteksi header dan pola path mengikuti pengaturan upstream.
+- **Tema, source view Markdown, compiler, syntax highlighting, ToC, Mermaid, MathJax, dan autoreload:** gunakan bagian Markdown pada popup/Settings FormaView. Autoreload dibatasi ke file lokal/localhost seperti upstream; konten Markdown disanitasi sebelum dimasukkan sebagai HTML.
+- Halaman HTML, JSON yang kebetulan memiliki akhiran `.md`, dan teks biasa tanpa pola Markdown tidak diambil alih oleh renderer Markdown.
+- **Settings FormaView:** General menampilkan format dan panduan izin; JSON menyimpan preferensi JSON; Markdown mempertahankan opsi renderer; Site Access mengatur aktivasi Markdown per origin. Pengaturan pengguna lama dipertahankan.
+
+## Izin dan keamanan
+
+- `webRequest`: mengenali tipe respons JSON tanpa mengubah isi request/response; juga membatasi autoreload Markdown remote.
+- `declarativeNetRequestWithHostAccess` (Chromium 128+): hanya respons main-frame CSV/TSV diubah menjadi teks biasa dan header download dilepas agar Chrome dapat menampilkan tabel, bukan mengunduhnya. Isi respons tidak diubah; HTML/JSON tidak dicocokkan aturan ini.
+- `storage`: pengaturan JSON dan Markdown tersinkronisasi secara terpisah, serta catatan deteksi JSON sementara.
+- `scripting`: memasukkan renderer Markdown pada dokumen yang sesuai.
+- `<all_urls>`: JSONView perlu membaca tipe respons dan merender JSON pada semua origin. Karena izin ini wajib untuk JSON, daftar **Site Access** Markdown mengatur aktivasi renderer Markdown, bukan pembatas izin host keseluruhan ekstensi. Pembatasan akses situs di Details browser tetap dihormati.
+- HTML dari Markdown melewati DOMPurify; script, event handler, iframe, form, style inline, dan URL berbahaya dihapus. Gambar/link remote di dokumen tetap bisa mengakses server asalnya. Tidak ada backend atau analitik tambahan.
+
+## Pengembangan
+
+- `src/`: adaptor background, injeksi berurutan, sanitasi, dan toolbar JSON.
+- `scripts/build.mjs`: membuat satu manifest dan satu direktori ekstensi.
+- `vendor/`: snapshot dua repositori dan arsip bundle resmi.
+- `tests/smoke.mjs`: browser smoke terisolasi dengan server fixture lokal; proses browser/server selalu ditutup.
+- `AGENTS.md`, `TODO.md`: aturan dan daftar pekerjaan, dibuat sebelum implementasi.
+
+`npm test` memakai Chromium bawaan Playwright dan profil sementara dalam proyek. Jika browser belum tersedia: `npx playwright install chromium`. Test memakai headless Chromium agar tidak menyentuh profil pengguna.
+
+Firefox/Safari tidak ditargetkan oleh manifest build ini. Build Firefox memerlukan adaptor manifest/background tersendiri, bukan mengganti nama file manifest Chromium.
+
+## Atribusi
+
+Kedua proyek asli berlisensi MIT. Revisi, checksum, penulis, dan lisensi: [THIRD_PARTY.md](THIRD_PARTY.md). Produk ini bukan rilis resmi kedua upstream.

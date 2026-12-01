@@ -1,0 +1,136 @@
+{
+  "id": "jsonview@brh.numbera.com",
+  "version": "3.2.0",
+  "name": "jsonview",
+  "title": "JSONView",
+  "description": "View JSON documents in the browser.",
+  "homepage": "https://jsonview.com/",
+  "author": "Benjamin Hollis",
+  "repository": "https://github.com/bhollis/jsonview",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "start": "./build.sh",
+    "lint": "eslint src",
+    "watch": "npm-watch",
+    "rollup": "rollup",
+    "tests": "http-server ./tests/"
+  },
+  "watch": {
+    "start": {
+      "patterns": "src/*.ts",
+      "extensions": "js,ts"
+    }
+  },
+  "contributors": [
+    "Gabriel Barros",
+    "Quoc-Viet Nguyen"
+  ],
+  "translators": [
+    "markh van BabelZilla.org (nl)",
+    "Goofy (fr)",
+    "funTomas (cs-CZ)",
+    "Fani Kozolchyk (es-ES)",
+    "urko (es-ES)",
+    "Xavi Ivars - Softcatalà (ca-AD)",
+    "drry (ja)",
+    "Marcelo Ghelman (ghelman.net) (pt-BR)",
+    "Пирятинский Виталий (ru-RU)",
+    "hoolooday (zh-CN)",
+    "Стоян Димитров (bg-BG)",
+    "Archaeopteryx, Team erweiterungen.de (de)",
+    "MIKES KASZMÁN István (hu-HU)",
+    "Ersen Yoldaç (tr)",
+    "Luana Di Muzio - BabelZilla (it)",
+    "ДакСРБИЈА (sr)",
+    "Mikael Hiort af Ornäs (sv-SE)",
+    "Zhouck (uk-UA)",
+    "Kishu Agarwal (hi-IN)",
+    "hiyaku0317 (ko)",
+    "Nur Muhlis (id)"
+  ],
+  "locales": {
+    "bg-BG": {
+      "description": "Директен преглед на JSON документи."
+    },
+    "ca-AD": {
+      "description": "Visualitza els documents JSON al navegador."
+    },
+    "cs-CZ": {
+      "description": "Dokumenty JSON přímo v prohlížeči."
+    },
+    "de": {
+      "description": "JSON-Dokumente im Browser anzeigen."
+    },
+    "en": {
+      "description": "View JSON documents in the browser."
+    },
+    "es-ES": {
+      "description": "Permite abrir documentos JSON en el navegador."
+    },
+    "fr": {
+      "description": "Afficher les documents JSON dans le navigateur."
+    },
+    "hi-IN": {
+      "description": "Json डॉक्यूमेंट को ब्राउज़र में देखे."
+    },
+    "hu-HU": {
+      "description": "JSON dokumentumok megtekintése a böngészőben."
+    },
+    "id": {
+      "description": "Lihat dokumen JSON di browser."
+    },
+    "it": {
+      "description": "Permette di visualizzare i file JSON nel browser."
+    },
+    "ja": {
+      "description": "JSON ドキュメントをブラウザー内で表示します。"
+    },
+    "ko": {
+      "description": "브라우저에서 JSON 문서를 보세요."
+    },
+    "nl": {
+      "description": "Bekijk JSON-documenten in de browser."
+    },
+    "pt-BR": {
+      "description": "Veja documentos JSON no navegador."
+    },
+    "ru-RU": {
+      "description": "Просмотр документов в формате JSON прямо в браузере."
+    },
+    "sr": {
+      "description": "Приказује JSON документе у прегледачу."
+    },
+    "sv-SE": {
+      "description": "Granska JSON-dokument i din webbläsare."
+    },
+    "tr": {
+      "description": "JSON belgelerini tarayıcınızda açın."
+    },
+    "uk-UA": {
+      "description": "Перегляд JSON документів в браузер."
+    },
+    "zh-CN": {
+      "description": "在浏览器中查看JSON 文件."
+    }
+  },
+  "devDependencies": {
+    "@eslint/compat": "^1.2.5",
+    "@types/chrome": "^0.0.270",
+    "@types/node": "^22.10.6",
+    "@typescript-eslint/eslint-plugin": "^8.20.0",
+    "@typescript-eslint/parser": "^8.20.0",
+    "eslint": "^9.18.0",
+    "eslint-plugin-array-func": "^5.0.2",
+    "eslint-plugin-github": "^5.1.5",
+    "eslint-plugin-sonarjs": "^1.0.4",
+    "globals": "^15.14.0",
+    "http-server": "^14.1.1",
+    "npm-watch": "^0.13.0",
+    "rollup": "^4.30.1",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.20.0",
+    "web-ext-types": "^3.2.1"
+  },
+  "packageManager": "pnpm@8.15.8+sha256.691fe176eea9a8a80df20e4976f3dfb44a04841ceb885638fe2a26174f81e65e"
+}
