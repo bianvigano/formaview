@@ -3,7 +3,7 @@
 Penampil JSON, Markdown, CSV, TSV, dan flowchart (Mermaid) dalam satu ekstensi Manifest V3. JSON dan Markdown memakai renderer [JSONView](https://github.com/bhollis/jsonview) dan [Markdown Viewer](https://github.com/simov/markdown-viewer). Target: Chrome/Chromium, Edge, dan Brave versi modern. Semua pemrosesan dokumen berlangsung lokal, tanpa backend.
 
 ## Tampilan
-Tangkapan layar diambil dari Chromium dengan ekstensi yang dimuat dari `dist/`.
+Tangkapan layar diambil dari Chromium dengan ekstensi yang dimuat dari `dist/`, memakai tema gelap (Dark) yang dipilih di Settings FormaView → General → Theme.
 
 | ![JSON](docs/json.png) | ![Markdown dengan diagram Mermaid](docs/markdown-mermaid.png) |
 | --- | --- |
