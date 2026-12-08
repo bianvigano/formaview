@@ -52,7 +52,7 @@ Nama produk: **FormaView**. Direktori proyek: `formaview/`. Fitur bertanda seles
 ### Prioritas 2 — Dukungan format baru (saran, perlu dipilih sebelum implementasi)
 - [x] Tambahkan penampil CSV/TSV: tabel, header, field berkutip dengan delimiter/newline, pilihan delimiter, sumber asli dan error; jangan mengambil alih HTML atau JSON.
 - [x] Tambahkan penampil flowchart/Mermaid mandiri (`.mmd`/`.mermaid`): render SVG lokal mengikuti tema sistem, toggle Raw, error mempertahankan sumber, dan normalisasi header unduhan remote; tanpa menambah izin baru.
-- [x] Pusatkan tema System/Light/Dark di tab General: tersinkron antara preferensi JSON dan tema UI Markdown (popup/halaman pengaturan), diikuti penampil CSV/TSV dan flowchart; perbaiki warna popup saat tema gelap; tema dokumen Markdown berpasangan (github ↔ github-dark, water ↔ water-dark) mengikuti Theme master, tema tanpa pasangan/custom tetap dipilih terpisah.
+- [x] Pusatkan tema System/Light/Dark di tab General: tersinkron antara preferensi JSON dan tema UI Markdown (popup/halaman pengaturan), diikuti penampil CSV/TSV, flowchart, dan NDJSON; perbaiki warna popup saat tema gelap; tema dokumen Markdown berpasangan (github ↔ github-dark, water ↔ water-dark) mengikuti Theme master, tema tanpa pasangan/custom tetap dipilih terpisah.
 - [ ] Evaluasi YAML: tampilan terstruktur, pesan kesalahan yang jelas, dan parsing aman tanpa tag eksekusi atau ekspansi alias tak terbatas.
 - [ ] Evaluasi XML: syntax highlighting dan collapse/expand tanpa mengambil alih HTML/SVG, tanpa memuat entitas atau resource eksternal.
 - [x] Evaluasi JSON Lines/NDJSON: tampilkan record per baris dan kesalahan per record tanpa menggagalkan seluruh dokumen. (Diimplementasikan — lihat Hasil NDJSON di bawah.)
@@ -61,12 +61,12 @@ Nama produk: **FormaView**. Direktori proyek: `formaview/`. Fitur bertanda seles
 - [ ] Tambahkan ekspor/impor pengaturan dengan validasi isi dan versi; impor tidak boleh menambah izin browser secara diam-diam.
 - [ ] Tambahkan pintasan keyboard untuk pencarian, Raw/Formatted, dan collapse/expand tanpa mengganggu input teks.
 - [ ] Tambahkan bahasa Indonesia dan Inggris pada antarmuka FormaView.
-- [ ] Siapkan paket ZIP rilis dan petunjuk pembaruan; evaluasi publikasi Chrome Web Store setelah nama, ikon, izin, dan kebijakan privasi siap.
+- [ ] Tulis petunjuk pembaruan untuk pemakai ZIP rilis (ZIP per rilis sudah disiapkan dari `dist/`, terbaru 0.5.0, artefak build); evaluasi publikasi Chrome Web Store setelah nama, ikon, izin, dan kebijakan privasi siap.
 
 ### Kualitas sebelum rilis berikutnya
 - [x] Uji autoreload pada localhost; pengujian sebelumnya baru membuktikan autoreload file lokal. (Terbukti lewat polling konten upstream pada `http://127.0.0.1`.)
-- [ ] Uji navigasi keyboard, fokus, label pembaca layar, kontras, dan Settings pada jendela sempit.
-- [ ] Ukur renderer dengan fixture kecil yang mewakili dokumen besar/bersarang; tetapkan batas aman dan pesan yang jelas sebelum optimasi lebih jauh.
+- [ ] Uji label pembaca layar secara menyeluruh. (Navigasi keyboard, fokus terlihat, kontras palet, dan Settings pada jendela sempit 360px sudah terbukti pada probe kualitas pra-rilis 2026-12-08.)
+- [ ] Tetapkan batas aman lanjutan untuk JSON/CSV sangat besar sebelum optimasi renderer lebih jauh. (Batas tampil NDJSON 5000 baris sudah ditetapkan; JSON 5000 item, CSV 5000 baris, dan NDJSON 6000 baris terukur pada probe masing-masing.)
 - [x] Uji setiap format baru terhadap MIME/path yang ambigu, input rusak, dan konten berbahaya; pertahankan JSON presisi besar dan sanitasi Markdown.
 
 Urutan yang disarankan: identitas FormaView → rapikan Settings/popup → salin dan pencarian JSON → pilih satu format baru, mulai dari CSV/TSV. Hindari menambah semua parser sekaligus. Backend, akun, cloud sync, dan AI tidak dibutuhkan untuk fungsi penampil lokal saat ini.

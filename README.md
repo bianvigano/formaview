@@ -51,6 +51,8 @@ npm test
 
 Build memakai snapshot sumber lokal dan bundle resmi Markdown Viewer yang checksum-nya diverifikasi. Tidak mengunduh kode saat ekstensi berjalan. `dist/` merupakan hasil build dan dibuat ulang oleh `npm run build`.
 
+Versi paket/manifes saat ini **0.5.0**; ZIP rilis disiapkan dari `dist/` untuk setiap rilis (terbaru `dist/formaview-0.5.0.zip`, artefak build yang tidak dipublikasikan dari repo).
+
 ## Penggunaan
 
 - **JSON:** buka URL dengan `Content-Type: application/json` atau `application/*+json`, atau file lokal `.json`. Objek/array dapat diklik untuk collapse/expand. Tombol **Raw**, **Collapse all**, **Expand all**, dan **Settings** tersedia di atas dokumen. JSON salah tetap menampilkan sumber dan pesan error. Angka besar dipertahankan oleh renderer JSONView.
@@ -87,7 +89,7 @@ Build memakai snapshot sumber lokal dan bundle resmi Markdown Viewer yang checks
 
 ## Pengembangan
 
-- `src/`: adaptor background, injeksi berurutan, sanitasi, dan toolbar JSON.
+- `src/`: adaptor background, injeksi berurutan, sanitasi, toolbar JSON, dan penampil CSV/TSV, flowchart, serta NDJSON.
 - `scripts/build.mjs`: membuat satu manifest dan satu direktori ekstensi.
 - `vendor/`: snapshot dua repositori dan arsip bundle resmi.
 - `tests/smoke.mjs`: browser smoke terisolasi dengan server fixture lokal; proses browser/server selalu ditutup.
@@ -95,7 +97,7 @@ Build memakai snapshot sumber lokal dan bundle resmi Markdown Viewer yang checks
 
 `npm test` memakai Chromium bawaan Playwright dan profil sementara dalam proyek. Jika browser belum tersedia: `npx playwright install chromium`. Test memakai headless Chromium agar tidak menyentuh profil pengguna.
 
-`node tests/optional.mjs` menjalankan pemeriksaan tambahan untuk file lokal (JSON, Markdown, flowchart `.mmd`, pemilih file CSV/TSV) dan autoreload Markdown lokal.
+`node tests/optional.mjs` menjalankan pemeriksaan tambahan untuk file lokal (JSON, Markdown, flowchart `.mmd`, NDJSON `.ndjson`, pemilih file CSV/TSV) dan autoreload Markdown lokal.
 
 Firefox/Safari tidak ditargetkan oleh manifest build ini. Build Firefox memerlukan adaptor manifest/background tersendiri, bukan mengganti nama file manifest Chromium.
 

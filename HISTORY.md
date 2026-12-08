@@ -46,4 +46,37 @@
 - Autoreload file lokal sudah diuji; autoreload localhost belum dibuktikan oleh pengujian tersebut.
 - Firefox/Safari dan publikasi Chrome Web Store belum termasuk hasil ini.
 
+
+## 2026-12-08 — Flowchart mandiri, tema terpusat, kualitas pra-rilis, dan NDJSON (0.3.0–0.5.0)
+
+Bagian ini menggantikan catatan batas pada bagian 2026-12-01 di atas: NDJSON kini tersedia, dan autoreload localhost sudah terbukti (bukan hanya file lokal).
+
+### Flowchart/Mermaid mandiri (0.3.0)
+- Menambahkan penampil file `.mmd`/`.mermaid` mandiri: diagram dirender lokal menjadi SVG (`securityLevel: strict`) mengikuti tema, dengan tombol **Raw**; sintaks salah menampilkan error dan mempertahankan sumber asli.
+- Blok Mermaid (fence `mermaid`/`mmd`) di dalam Markdown kini dirender otomatis tanpa opsi Mermaid Markdown diaktifkan, lewat flag per-tab dari probe background; preferensi tersimpan tidak diubah.
+- Aturan DNR id 2 menormalkan respons unduhan flowchart menjadi teks biasa agar tampil, bukan terunduh. Commit `99a0e40`.
+
+### Tema terpusat dan palet gelap (0.4.0)
+- Satu Theme master System/Light/Dark di tab General tersinkron antara preferensi JSON (key `jsonViewer`) dan tema UI Markdown (popup/halaman pengaturan), diikuti penampil CSV/TSV, flowchart, dan NDJSON.
+- Tema dokumen Markdown berpasangan (github ↔ github-dark, water ↔ water-dark) mengikuti Theme master; tema tanpa pasangan atau tema khusus tetap dipilih terpisah di bagian Markdown.
+- Palet gelap disatukan ke keluarga GitHub-dark (latar `#0d1117`, permukaan `#161b22`, border `#30363d`, teks `#e6edf3`, muted `#8b949e`, aksen `#58a6ff`), termasuk override sintaks JSON gelap dan kontrol upstream Markdown (input, switch, select, tombol) yang sebelumnya tak terbaca pada latar gelap.
+- Galeri README diperbarui dengan tangkapan layar tema gelap. Commit `b48c089` (tema/palet), `1222f79` (galeri).
+
+### Kualitas pra-rilis (0.4.0)
+- Probe browser Chromium sekali pakai lulus 11/11: autoreload localhost memperbarui halaman tanpa navigasi; Settings 360 px tanpa overflow horizontal; Tab mencapai select dengan indikator fokus terlihat; JSON kedalaman 60 dengan 5000 item ter-render (angka 30 digit utuh); CSV 5000 baris ter-render penuh; flowchart 150 node menjadi SVG.
+- Kasus ambigu/rusak terverifikasi tidak salah ambil: HTML bernama `.json` tidak diubah, MIME JSON pada `.csv` dirender sebagai JSON, kutip CSV tak tertutup menampilkan sumber beserta error, `.mmd` kosong menampilkan error tanpa SVG, HTML berisi teks flowchart tidak diubah.
+- Kontras palet terhitung WCAG AA untuk teks normal pada semua pasangan utama terang/gelap.
+- Versi paket/manifes naik ke 0.4.0 dan ZIP rilis `dist/formaview-0.4.0.zip` disiapkan (kemudian digantikan ZIP 0.5.0). Commit `66d1113`.
+
+### NDJSON/JSONL (0.5.0)
+- Menambahkan penampil `.ndjson`/`.jsonl`: satu record JSON per baris dirender memakai formatter JSONView upstream (angka besar dipertahankan persis, collapse/expand per record), baris rusak ditandai per baris (`Line N — invalid JSON`) tanpa menggagalkan record lain, baris kosong dilewati, tombol **Raw** menampilkan sumber, batas tampil 5000 baris pertama dengan jumlah record/error tetap dihitung untuk seluruh dokumen.
+- Deteksi lewat probe background pada dokumen `text/plain` berekstensi NDJSON, sebelum klasifikasi Markdown; aturan DNR id 3 menormalkan unduhan. Dokumen JSON biasa tidak diambil alih karena JSONView hanya aktif lewat MIME JSON.
+- Verifikasi pada implementasinya: `npm run check`, `npm run build`, `npm test` (smoke NDJSON remote, error per baris, `.jsonl`, normalisasi header download, isolasi `notes.txt`), `node tests/optional.mjs` (file lokal `.ndjson`), dan probe sekali pakai (dokumen 6000 baris ter-render ±7,4 dtk dengan status `6000 records · 0 errors · showing first 5000 of 6000 lines`; tema gelap terukur).
+- Versi paket/manifes naik ke 0.5.0; ZIP rilis `dist/formaview-0.5.0.zip` disiapkan dari `dist/` (artefak build, belum dipublikasikan). Commit `fd3ee73`.
+
+### Batas yang tetap berlaku
+- YAML dan XML belum dievaluasi/diimplementasikan; keputusan memilih NDJSON sebagai format berikutnya tercatat di `TODO.md`.
+- Firefox/Safari dan publikasi Chrome Web Store belum menjadi target hasil ini.
+- ZIP rilis adalah artefak build lokal (`dist/` di-gitignore), bukan lampiran rilis GitHub.
+
 Catatan ini merekam pekerjaan dan pemeriksaan pada tanggal di atas, bukan klaim bahwa pemeriksaan dijalankan ulang saat file riwayat dibuat.
