@@ -59,11 +59,14 @@ chrome.tabs.onUpdated.addListener((id, info, tab) => {
           const pre = document.querySelector('pre');
           if (!pre) return null;
           if (/^text\/plain(?:;|$)/i.test(document.contentType) && /\.(?:mmd|mermaid)$/i.test(location.pathname)) return 'flowchart';
+          if (/^text\/plain(?:;|$)/i.test(document.contentType) && /\.(?:ndjson|jsonl)$/i.test(location.pathname)) return 'ndjson';
           if (/\.(?:csv|tsv)$/i.test(location.pathname) || document.querySelector('.fv-csv-toolbar') || !/^text\/(?:plain|(?:x-)?markdown)(?:;|$)/i.test(document.contentType)) return null;
           return /(?:^|\n)[ \t]{0,3}```[ \t]*(?:mermaid|mmd)\b/i.test(pre.innerText) ? 'markdown-mermaid' : 'markdown';
         },
       });
-      if (result?.result === 'flowchart') {
+      if (result?.result === 'ndjson') {
+        await chrome.scripting.executeScript({ target: { tabId: id }, files: ['/ndjson-format.js', '/ndjson.js'] });
+      } else if (result?.result === 'flowchart') {
         await chrome.scripting.executeScript({ target: { tabId: id }, files: ['/vendor/mermaid.min.js', '/flowchart.js'] });
       } else if (result?.result === 'markdown' || result?.result === 'markdown-mermaid') { if (result.result === 'markdown-mermaid') flowchartTabs.add(id); else flowchartTabs.delete(id); detect.tab(id, { status: 'loading' }, tab); }
     } catch {

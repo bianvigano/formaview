@@ -49,6 +49,11 @@ try {
   assert.match(await page.locator('.fv-flowchart-diagram svg').textContent(), /Start/);
   assert.match(await page.locator('.fv-flowchart-diagram svg').textContent(), /End/);
   console.log('PASS local flowchart file renders as diagram without Markdown Mermaid setting');
+  await writeFile(temp + '/local.ndjson', '{"local":true}\n{"n":9007199254740993}\n');
+  await page.goto(pathToFileURL(temp + '/local.ndjson').href);
+  await page.waitForFunction(() => document.querySelectorAll('.fv-ndjson-record').length === 2, null, { timeout: 15000 });
+  assert.match(await page.locator('.fv-ndjson-value').nth(1).innerText(), /9007199254740993/);
+  console.log('PASS local NDJSON file renders records with precision preserved');
   await controls.goto(`chrome-extension://${id}/popup/index.html`);
   await controls.getByRole('link', { name: 'content', exact: true }).click();
   for (const name of ['mermaid', 'mathjax', 'autoreload']) {

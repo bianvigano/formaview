@@ -26,12 +26,19 @@ const fixtures = {
   '/diagram.mermaid': ['text/plain', 'sequenceDiagram\n  Alice->>Bob: Halo'],
   '/broken.mmd': ['text/plain', 'flowchart LR\n  Alpha -->\n'],
   '/diagram.md': ['text/plain', '# Diagram\n\n```mermaid\nflowchart LR\n  Alpha --> Beta\n```\n'],
+  '/data.ndjson': ['application/x-ndjson', '{"name":"Alpha","large":9007199254740993}\n{"nested":{"ok":true}}\n[1,2,3]\n"scalar"\n'],
+  '/broken.ndjson': ['text/plain', '{"ok":1}\n{broken\n\n{"ok":2}\n'],
+  '/lines.jsonl': ['text/plain', '1\n2\n'],
 };
 const server = createServer((request, response) => {
   const pathname = new URL(request.url, 'http://localhost').pathname;
   if (pathname === '/download.mmd') {
     response.writeHead(200, { 'Content-Type': 'application/octet-stream; charset=utf-8', 'Content-Disposition': 'attachment; filename="flow.mmd"' });
     return response.end(fixtures['/flow.mmd'][1]);
+  }
+  if (pathname === '/download.ndjson') {
+    response.writeHead(200, { 'Content-Type': 'application/octet-stream; charset=utf-8', 'Content-Disposition': 'attachment; filename="data.ndjson"' });
+    return response.end(fixtures['/data.ndjson'][1]);
   }
   const fixture = fixtures[pathname];
   response.writeHead(fixture ? 200 : 404, { 'Content-Type': (fixture?.[0] ?? 'text/plain') + '; charset=utf-8' });
@@ -269,6 +276,33 @@ try {
   assert.equal(await page.locator('.fv-flowchart-diagram svg').count(), 0);
   assert.match(await page.getByLabel('Original source', { exact: true }).textContent(), /Alpha/);
   console.log('PASS invalid flowchart shows error and preserves source');
+  await visit('/data.ndjson');
+  await page.waitForFunction(() => document.querySelectorAll('.fv-ndjson-record').length === 4, null, { timeout: 15000 });
+  assert.equal(await page.locator('.fv-ndjson-status').innerText(), '4 records · 0 errors');
+  assert.equal(await page.locator('#json').count(), 4);
+  assert.match(await page.locator('.fv-ndjson-value').first().innerText(), /9007199254740993/);
+  assert.equal(await page.locator('#_html, #_markdown').count(), 0);
+  await page.locator('.fv-ndjson-value .collapser').first().click({ force: true });
+  assert.equal(await page.locator('.fv-ndjson-value .collapsible.collapsed').count(), 1);
+  await page.getByRole('button', { name: 'Raw', exact: true }).click();
+  assert.equal(await page.getByLabel('Original source', { exact: true }).textContent(), fixtures['/data.ndjson'][1].replace(/\n$/, '\n'));
+  await page.getByRole('button', { name: 'Formatted', exact: true }).click();
+  await page.screenshot({ path: root + 'dist/ndjson-smoke.png', fullPage: true });
+  console.log('PASS NDJSON records render, precision and collapse preserved, raw toggle');
+  await visit('/broken.ndjson');
+  await page.locator('.fv-ndjson-error').waitFor({ timeout: 15000 });
+  assert.equal(await page.locator('.fv-ndjson-status').innerText(), '2 records · 1 error');
+  assert.match(await page.locator('.fv-ndjson-error').innerText(), /Line 2 — invalid JSON/);
+  assert.match(await page.locator('.fv-ndjson-error pre').innerText(), /^\{broken$/);
+  assert.equal(await page.locator('.fv-ndjson-record').count(), 3);
+  console.log('PASS NDJSON invalid line marked per-line without failing other records');
+  await visit('/lines.jsonl');
+  await page.waitForFunction(() => document.querySelectorAll('.fv-ndjson-record').length === 2, null, { timeout: 15000 });
+  await visit('/download.ndjson');
+  await page.waitForFunction(() => document.querySelectorAll('.fv-ndjson-record').length === 4, null, { timeout: 15000 });
+  console.log('PASS NDJSON .jsonl and download-header normalization');
+  await visit('/notes.txt');
+  assert.equal(await page.locator('.fv-ndjson-toolbar').count(), 0);
   await settings.setViewportSize({ width: 390, height: 844 });
   await settings.getByRole('link', { name: 'General', exact: true }).click();
   await settings.getByRole('heading', { name: 'General', exact: true }).waitFor();
