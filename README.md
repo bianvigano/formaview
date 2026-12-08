@@ -29,7 +29,7 @@ Tangkapan layar diambil dari Chromium dengan ekstensi yang dimuat dari `dist/`.
 | JSON | URL `application/json` / `application/*+json`, file `.json` | Collapse/expand, salin tanpa pembulatan angka, pencarian teks, tema dan ukuran font |
 | Markdown | File `.md`/`.markdown`; URL remote setelah origin ditambahkan di **Site Access** | ToC, source view, syntax highlighting, MathJax, autoreload lokal/localhost; blok Mermaid di dalamnya dirender otomatis |
 | CSV/TSV | URL `.csv`/`.tsv`; file lokal via **Open CSV/TSV** pada popup | Tabel interaktif: pilih delimiter dan baris header, lihat tabel atau sumber teks |
-| Flowchart | File atau URL `.mmd`/`.mermaid` | Diagram Mermaid menjadi SVG lokal (`securityLevel: strict`), tombol **Raw**, sintaks salah menampilkan sumber asli |
+| Flowchart | File atau URL `.mmd`/`.mermaid` | Diagram Mermaid menjadi SVG lokal (`securityLevel: strict`) mengikuti tema System/Light/Dark, tombol **Raw**, sintaks salah menampilkan sumber asli |
 
 ## Build dan pasang
 
@@ -53,7 +53,7 @@ Build memakai snapshot sumber lokal dan bundle resmi Markdown Viewer yang checks
 ## Penggunaan
 
 - **JSON:** buka URL dengan `Content-Type: application/json` atau `application/*+json`, atau file lokal `.json`. Objek/array dapat diklik untuk collapse/expand. Tombol **Raw**, **Collapse all**, **Expand all**, dan **Settings** tersedia di atas dokumen. JSON salah tetap menampilkan sumber dan pesan error. Angka besar dipertahankan oleh renderer JSONView.
-- **Pengaturan JSON:** tombol **Settings** pada dokumen JSON atau **JSON Settings** pada popup membuka tab JSON di halaman pengaturan gabungan. Pilih tema System/Light/Dark, ukuran font 10–32 px, collapse awal, dan tanda kutip nama properti. Klik **Save JSON settings**, lalu reload dokumen JSON; **Reset JSON settings** hanya mereset preferensi JSON, tidak mengubah Markdown.
+- **Pengaturan JSON:** tombol **Settings** pada dokumen JSON atau **JSON Settings** pada popup membuka tab JSON di halaman pengaturan gabungan. Pilih ukuran font 10–32 px, collapse awal, dan tanda kutip nama properti. Klik **Save JSON settings**, lalu reload dokumen JSON; **Reset JSON settings** mereset preferensi JSON dan tema ke System (pasangan tema dokumen Markdown seperti github/github-dark ikut menyesuaikan).
 - **Salin dan pencarian JSON:** salin dokumen asli tanpa pembulatan angka, pilih properti untuk menyalin nilai/path, dan cari teks dengan navigasi hasil. Hasil dalam objek ter-collapse dibuka agar terlihat.
 - **CSV/TSV:** URL CSV/TSV ditampilkan sebagai tabel. Pilih delimiter dan apakah baris pertama merupakan header; lihat tabel atau sumber teks. Field berkutip, newline dalam field, dan kutip ganda didukung. Input rusak menampilkan error tanpa membuang sumber; sel tidak dieksekusi sebagai HTML atau formula. Untuk file lokal gunakan **Open CSV/TSV** pada popup atau kartu CSV/TSV di General: Chrome mengunduh URL `file:` CSV sebelum content script berjalan. File pilihan diproses lokal, tidak diunggah.
 - **Flowchart/Mermaid:** buka file `.mmd`/`.mermaid` lokal atau URL — diagram (flowchart, sequence, class, state, dan jenis Mermaid lain) dirender lokal menjadi SVG dengan tombol **Raw** untuk sumber aslinya. Blok ` ```mermaid ` di dalam Markdown juga ikut dirender otomatis, termasuk pada file lokal seperti README, tanpa perlu mengaktifkan opsi Mermaid Markdown terlebih dahulu (halaman tanpa fence Mermaid tidak memuat bundle Mermaid). Label dirender aman (`securityLevel: strict`): HTML dan skrip di dalam label tidak dijalankan. Sintaks salah menampilkan pesan error beserta sumber asli. File mandiri ini tidak ikut autoreload Markdown; reload halaman setelah mengubah file.
@@ -61,7 +61,7 @@ Build memakai snapshot sumber lokal dan bundle resmi Markdown Viewer yang checks
 - **Markdown remote:** klik ikon ekstensi → **Settings** → **Site Access**, tambahkan origin, kemudian reload dokumen. Default-nya hanya Markdown lokal yang aktif. Deteksi header dan pola path mengikuti pengaturan upstream.
 - **Tema, source view Markdown, compiler, syntax highlighting, ToC, Mermaid, MathJax, dan autoreload:** gunakan bagian Markdown pada popup/Settings FormaView. Autoreload dibatasi ke file lokal/localhost seperti upstream; konten Markdown disanitasi sebelum dimasukkan sebagai HTML.
 - Halaman HTML, JSON yang kebetulan memiliki akhiran `.md`, dan teks biasa tanpa pola Markdown tidak diambil alih oleh renderer Markdown.
-- **Settings FormaView:** General menampilkan format dan panduan izin; JSON menyimpan preferensi JSON; Markdown mempertahankan opsi renderer; Site Access mengatur aktivasi Markdown per origin. Pengaturan pengguna lama dipertahankan.
+- **Settings FormaView:** General menampilkan format, panduan izin, dan **Theme** (System/Light/Dark) yang berlaku untuk JSON, CSV/TSV, flowchart, popup, dan halaman pengaturan ini; pilihan tema di tab JSON dan opsi **Popup & Options Page** di tab Markdown tersinkron dengannya. Tema dokumen Markdown berpasangan (github ↔ github-dark, water ↔ water-dark) ikut berganti terang/gelap mengikuti Theme; tema tanpa pasangan dan tema khusus tetap dipilih di bagian Markdown. JSON menyimpan preferensi JSON selain tema; Markdown mempertahankan opsi renderer; Site Access mengatur aktivasi Markdown per origin. Pengaturan pengguna lama dipertahankan; bila tema JSON dan tema UI lama berbeda, tema UI dipakai sebagai nilai awal. Semua penampil memakai satu palet gelap yang sama (latar `#0d1117`, permukaan `#161b22`), termasuk kontrol upstream Markdown (input teks, switch, tombol, dan select) yang mengikuti palet tersebut di halaman pengaturan dan popup.
 
 ## Izin dan keamanan
 
@@ -81,6 +81,7 @@ Build memakai snapshot sumber lokal dan bundle resmi Markdown Viewer yang checks
 - **Diagram tidak berubah setelah file `.mmd` diubah:** file flowchart mandiri tidak ikut autoreload Markdown; reload halaman secara manual. Autoreload hanya berlaku untuk Markdown lokal/localhost bila diaktifkan.
 - **Markdown lokal belum ter-render pada pemuatan pertama:** reload halaman sekali.
 - **CSV/flowchart remote terunduh, bukan tampil:** aturan `declarativeNetRequestWithHostAccess` membutuhkan Chromium 128+; perbarui browser.
+- **Tema tidak berubah pada dokumen yang sudah terbuka:** reload dokumen JSON/CSV/flowchart; tema dibaca saat dokumen dimuat. Dokumen Markdown yang terbuka langsung ikut berganti bila tema dokumennya berpasangan (github ↔ github-dark, water ↔ water-dark).
 
 ## Pengembangan
 

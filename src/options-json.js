@@ -33,6 +33,7 @@ if (popup) {
   general.innerHTML = `
     <h1>General</h1>
     <p class="fv-intro">FormaView brings readable JSON, Markdown, and tabular documents to your browser.</p>
+    <div class="fv-field fv-theme-field"><label for="general-theme">Theme</label><select id="general-theme"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select><p>One appearance for JSON, CSV/TSV, flowcharts, the popup, and this page.</p><p role="status" aria-live="polite"></p></div>
     <div class="fv-cards">
       <a href="#json"><h2>JSON</h2><p>Choose a theme, font size, and how objects open.</p></a>
       <a href="#markdown"><h2>Markdown</h2><p>Adjust themes, compiler options, and content features.</p></a>
@@ -94,14 +95,75 @@ if (popup) {
 
   const form = panel.querySelector('form');
   const status = panel.querySelector('[role="status"]');
+  const generalTheme = general.querySelector('#general-theme');
+  const generalStatus = general.querySelector('.fv-theme-field [role="status"]');
+  const appThemes = ['auto', 'light', 'dark'];
   const show = (settings) => {
     for (const [key, value] of Object.entries(settings)) {
       const control = form.elements.namedItem(key);
       if (control.type === 'checkbox') control.checked = value;
       else control.value = value;
     }
+    generalTheme.value = settings.theme;
   };
-  chrome.storage.sync.get('jsonViewer').then(stored => show(normalize(stored.jsonViewer))).catch(error => { status.textContent = error.message; });
+  const setBodyTheme = (theme) => { document.body.classList.remove('light', 'dark', 'auto'); document.body.classList.add(theme); };
+  const syncUiTheme = async (theme) => {
+    const settings = await chrome.runtime.sendMessage({ message: 'options.settings' });
+    if (settings?.theme !== theme) await chrome.runtime.sendMessage({ message: 'options.theme', settings: { icon: settings?.icon ?? 'default', theme } });
+  };
+  // ponytail: only paired themes auto-flip; unpaired/custom doc themes stay user's choice
+  const docPairs = { dark: { github: 'github-dark', water: 'water-dark' }, light: { 'github-dark': 'github', 'water-dark': 'water' } };
+  const syncDocTheme = async (theme) => {
+    const resolved = theme === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme;
+    const res = await chrome.runtime.sendMessage({ message: 'popup' });
+    const current = typeof res?.theme === 'string' ? res.theme : res?.theme?.name;
+    const target = docPairs[resolved]?.[current];
+    if (!target) return;
+    await chrome.runtime.sendMessage({ message: 'popup.theme', theme: target });
+    const docSelect = [...document.querySelectorAll('.fv-markdown select')].find(el => [...el.options].some(option => option.text === 'github-dark'));
+    if (docSelect) docSelect.value = target;
+  };
+  (async () => {
+    try {
+      const [stored, uiSettings] = await Promise.all([chrome.storage.sync.get('jsonViewer'), chrome.runtime.sendMessage({ message: 'options.settings' })]);
+      const settings = normalize(stored.jsonViewer);
+      const theme = appThemes.includes(uiSettings?.theme) ? uiSettings.theme : settings.theme;
+      if (theme !== settings.theme) await chrome.storage.sync.set({ jsonViewer: { ...settings, theme } });
+      setBodyTheme(theme);
+      show({ ...settings, theme });
+      await syncDocTheme(theme).catch(() => {});
+    } catch (error) { status.textContent = error.message; }
+  })();
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== 'sync') return;
+    if (changes.jsonViewer) {
+      const theme = normalize(changes.jsonViewer.newValue).theme;
+      generalTheme.value = theme;
+      form.elements.theme.value = theme;
+      syncUiTheme(theme).catch(() => {});
+      syncDocTheme(theme).catch(() => {});
+    }
+    if (changes.settings) {
+      const theme = appThemes.includes(changes.settings.newValue?.theme) ? changes.settings.newValue.theme : 'auto';
+      setBodyTheme(theme);
+      generalTheme.value = theme;
+      form.elements.theme.value = theme;
+      const uiSelect = [...document.querySelectorAll('.fv-markdown select')].find(el => [...el.options].map(option => option.text).join('|') === 'light|dark|auto');
+      if (uiSelect) uiSelect.value = theme;
+      syncDocTheme(theme).catch(() => {});
+      chrome.storage.sync.get('jsonViewer').then(stored => {
+        const settings = normalize(stored.jsonViewer);
+        if (settings.theme !== theme) return chrome.storage.sync.set({ jsonViewer: { ...settings, theme } });
+      }).catch(() => {});
+    }
+  });
+  generalTheme.addEventListener('change', async () => {
+    try {
+      const stored = await chrome.storage.sync.get('jsonViewer');
+      await chrome.storage.sync.set({ jsonViewer: { ...normalize(stored.jsonViewer), theme: generalTheme.value } });
+      generalStatus.textContent = 'Theme applied.';
+    } catch (error) { generalStatus.textContent = `Could not save: ${error.message}`; }
+  });
   const save = async (settings) => {
     try {
       await chrome.storage.sync.set({ jsonViewer: settings });

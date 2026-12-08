@@ -1,7 +1,11 @@
+import { normalize } from './json-settings.js';
+
 export async function showFlowchartDocument(fileSource) {
   if (document.querySelector('.fv-flowchart-toolbar') || !document.body) return
   const rawSource = fileSource ?? document.querySelector('pre')?.innerText ?? ''
   const source = rawSource.charCodeAt(0) === 0xfeff ? rawSource.slice(1) : rawSource
+  const themePreference = normalize((await chrome.storage.sync.get('jsonViewer')).jsonViewer).theme
+  if (themePreference !== 'auto') document.documentElement.style.colorScheme = themePreference
   const element = (tag, text) => {
     const node = document.createElement(tag)
     if (text !== undefined) node.textContent = text
@@ -9,12 +13,12 @@ export async function showFlowchartDocument(fileSource) {
   }
   const style = element('style', `
     :root { color-scheme: light dark; }
-    body { margin: 0; background: light-dark(#fff, #181a20); color: light-dark(#20242c, #e5e8ef); font: 14px/1.5 system-ui, sans-serif; }
-    .fv-flowchart-toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 12px 18px; border-bottom: 1px solid light-dark(#d8dce5, #454b59); }
+    body { margin: 0; background: light-dark(#fff, #0d1117); color: light-dark(#20242c, #e6edf3); font: 14px/1.5 system-ui, sans-serif; }
+    .fv-flowchart-toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 12px 18px; border-bottom: 1px solid light-dark(#d8dce5, #30363d); }
     .fv-flowchart-toolbar button { font: inherit; padding: 4px 10px; }
     .fv-flowchart-toolbar strong { margin-right: auto; }
     .fv-flowchart-status, .fv-flowchart-error { margin: 12px 18px; }
-    .fv-flowchart-error { color: light-dark(#a51c26, #ffadb3); }
+    .fv-flowchart-error { color: light-dark(#a51c26, #ff7b72); }
     .fv-flowchart-content { overflow: auto; margin: 18px; }
     .fv-flowchart-diagram svg { display: block; max-width: 100%; height: auto; margin-inline: auto; }
     .fv-flowchart-content pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.5 ui-monospace, monospace; }
@@ -62,8 +66,8 @@ export async function showFlowchartDocument(fileSource) {
   }
   try {
     if (!source.trim()) throw new Error('Empty diagram source')
-    const theme = globalThis.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default'
-    globalThis.mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', suppressErrorRendering: true, theme })
+    const theme = themePreference === 'dark' || (themePreference === 'auto' && globalThis.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'default'
+    globalThis.mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', suppressErrorRendering: true, theme, ...(theme === 'dark' ? { themeVariables: { background: '#0d1117', primaryColor: '#161b22', primaryBorderColor: '#30363d', primaryTextColor: '#e6edf3', secondaryColor: '#161b22', tertiaryColor: '#161b22', lineColor: '#58a6ff', textColor: '#e6edf3' } } : {}) })
     const { svg, bindFunctions } = await globalThis.mermaid.render('fv-flowchart-diagram', source)
     diagram.innerHTML = svg
     bindFunctions?.(diagram)

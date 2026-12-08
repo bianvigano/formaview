@@ -189,6 +189,12 @@ const observer = new MutationObserver(async () => {
     document.querySelector('link[rel="stylesheet"]').href = chrome.runtime.getURL(`json-${settings.theme}.css`);
     document.documentElement.style.colorScheme = settings.theme;
   }
+  const darkResolved = settings.theme === 'dark' || (settings.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  if (darkResolved) {
+    const style = document.createElement('style');
+    style.textContent = 'body{background-color:#0d1117;color:#e6edf3}a{color:#58a6ff}a:visited{color:#bc8cff}.bool,.num{color:#79c0ff}.null,.callback{color:#ff7b72}.string{color:#a5d6ff}.collapser{color:#8b949e}#error{border-bottom-color:#30363d;background-color:#161b22}.errormessage{color:#ff7b72}.errorline{background-color:#2a1215}';
+    document.head.append(style);
+  }
 });
 observer.observe(document.documentElement, { childList: true, subtree: true });
 })();
