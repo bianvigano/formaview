@@ -10,6 +10,8 @@ Tangkapan layar diambil dari Chromium dengan ekstensi yang dimuat dari `dist/`, 
 | JSON: klik untuk collapse/expand; angka besar dipertahankan persis. | Markdown: blok Mermaid di dalamnya dirender otomatis tanpa mengaktifkan opsi Mermaid. |
 | ![CSV/TSV](docs/csv.png) | ![Flowchart](docs/flowchart.png) |
 | CSV/TSV dari file lokal: delimiter dan baris header dapat diatur. | File `.mmd`/`.mermaid` mandiri dirender menjadi SVG; tombol **Raw** menampilkan sumber. |
+| ![NDJSON/JSON Lines](docs/ndjson.png) | |
+| NDJSON: satu record JSON per baris dirender seperti dokumen JSON; baris rusak ditandai per baris tanpa menggagalkan record lain. | |
 
 ## Daftar isi
 
