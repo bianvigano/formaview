@@ -40,6 +40,15 @@ try {
   await page.locator('#_html h1').waitFor();
   assert.equal(await page.locator('#_html h1').innerText(), 'Local document');
   console.log('PASS local JSON and Markdown render');
+  await page.locator('code.mermaid svg').waitFor({ timeout: 15000 });
+  assert.match(await page.locator('code.mermaid svg').textContent(), /Alpha/);
+  console.log('PASS Mermaid fence in local Markdown renders before the Markdown Mermaid setting is enabled');
+  await writeFile(temp + '/local.mmd', 'flowchart TD\n  Start --> End\n');
+  await page.goto(pathToFileURL(temp + '/local.mmd').href);
+  await page.locator('.fv-flowchart-diagram svg').waitFor({ timeout: 15000 });
+  assert.match(await page.locator('.fv-flowchart-diagram svg').textContent(), /Start/);
+  assert.match(await page.locator('.fv-flowchart-diagram svg').textContent(), /End/);
+  console.log('PASS local flowchart file renders as diagram without Markdown Mermaid setting');
   await controls.goto(`chrome-extension://${id}/popup/index.html`);
   await controls.getByRole('link', { name: 'content', exact: true }).click();
   for (const name of ['mermaid', 'mathjax', 'autoreload']) {

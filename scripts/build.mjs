@@ -37,7 +37,7 @@ for (const theme of ['light', 'dark']) {
 await cp('src/background.js', 'dist/background.js');
 await cp('src/inject.js', 'dist/background/inject.js');
 await build({
-  entryPoints: { 'json-content': `${json}/content.ts`, 'json-background': `${json}/background-chrome.ts`, 'json-toolbar': 'src/json-toolbar.js', 'options-json': 'src/options-json.js', csv: 'src/csv.js', table: 'src/table.js', sanitize: 'src/sanitize.js' },
+  entryPoints: { 'json-content': `${json}/content.ts`, 'json-background': `${json}/background-chrome.ts`, 'json-toolbar': 'src/json-toolbar.js', 'options-json': 'src/options-json.js', csv: 'src/csv.js', flowchart: 'src/flowchart.js', table: 'src/table.js', sanitize: 'src/sanitize.js' },
   outdir: 'dist', bundle: true, format: 'iife', target: 'chrome120',
 });
 for (const page of ['options', 'popup']) {
@@ -51,8 +51,8 @@ await cp('src/csv-rules.json', 'dist/csv-rules.json');
 await cp('src/table.html', 'dist/table.html');
 const manifest = JSON.parse(await readFile(`${markdown}/manifest.chrome.json`, 'utf8'));
 Object.assign(manifest, {
-  name: 'FormaView', version: '0.2.0',
-  description: 'Read JSON, Markdown, CSV and TSV in your browser. Structured views, search, copy and local rendering.',
+  name: 'FormaView', version: '0.3.0',
+  description: 'Read JSON, Markdown, CSV, TSV and Mermaid flowcharts in your browser. Structured views, search, copy and local rendering.',
   background: { service_worker: 'background.js' },
   default_locale: 'en',
   content_scripts: [{ matches: ['<all_urls>'], js: ['json-content.js', 'json-toolbar.js', 'csv.js'], run_at: 'document_end' }],

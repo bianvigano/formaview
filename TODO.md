@@ -44,6 +44,7 @@ Nama produk: **FormaView**. Direktori proyek: `formaview/`. Fitur bertanda seles
 
 ### Prioritas 2 — Dukungan format baru (saran, perlu dipilih sebelum implementasi)
 - [x] Tambahkan penampil CSV/TSV: tabel, header, field berkutip dengan delimiter/newline, pilihan delimiter, sumber asli dan error; jangan mengambil alih HTML atau JSON.
+- [x] Tambahkan penampil flowchart/Mermaid mandiri (`.mmd`/`.mermaid`): render SVG lokal mengikuti tema sistem, toggle Raw, error mempertahankan sumber, dan normalisasi header unduhan remote; tanpa menambah izin baru.
 - [ ] Evaluasi YAML: tampilan terstruktur, pesan kesalahan yang jelas, dan parsing aman tanpa tag eksekusi atau ekspansi alias tak terbatas.
 - [ ] Evaluasi XML: syntax highlighting dan collapse/expand tanpa mengambil alih HTML/SVG, tanpa memuat entitas atau resource eksternal.
 - [ ] Evaluasi JSON Lines/NDJSON: tampilkan record per baris dan kesalahan per record tanpa menggagalkan seluruh dokumen.
@@ -61,3 +62,5 @@ Nama produk: **FormaView**. Direktori proyek: `formaview/`. Fitur bertanda seles
 - [ ] Uji setiap format baru terhadap MIME/path yang ambigu, input rusak, dan konten berbahaya; pertahankan JSON presisi besar dan sanitasi Markdown.
 
 Urutan yang disarankan: identitas FormaView → rapikan Settings/popup → salin dan pencarian JSON → pilih satu format baru, mulai dari CSV/TSV. Hindari menambah semua parser sekaligus. Backend, akun, cloud sync, dan AI tidak dibutuhkan untuk fungsi penampil lokal saat ini.
+
+Hasil flowchart/Mermaid (2026-12-08): `npm run check` dan `npm run build` lulus; `npm test` lulus termasuk smoke `.mmd` (render SVG, toggle Raw, diagram sequence `.mermaid`, normalisasi header download `application/octet-stream`) dan `.mmd` rusak (error + sumber asli dipertahankan); `node tests/optional.mjs` lulus termasuk file lokal `.mmd` tanpa pengaturan Mermaid Markdown. Bukti tampilan: `dist/flowchart-smoke.png`. Versi paket/manifes naik ke 0.3.0. Blok ` ```mermaid ` di dalam Markdown kini juga dirender otomatis tanpa setting Mermaid Markdown (flag per-tab dari probe background, preferensi tersimpan tidak diubah; terverifikasi di smoke `diagram.md`, optional `local.md`, dan probe file README OP-Locker asli). Muatan pertama Markdown lokal di profil baru kadang perlu satu reload (flake lama, teramati juga sebelum perubahan ini).

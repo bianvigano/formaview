@@ -1,3 +1,4 @@
 [
-  { "id": 1, "priority": 1, "action": { "type": "modifyHeaders", "responseHeaders": [{ "header": "content-type", "operation": "set", "value": "text/plain" }, { "header": "content-disposition", "operation": "remove" }] }, "condition": { "resourceTypes": ["main_frame"], "responseHeaders": [{ "header": "content-type", "values": ["text/csv*", "application/csv*", "text/tab-separated-values*"] }] } }
+  { "id": 1, "priority": 1, "action": { "type": "modifyHeaders", "responseHeaders": [{ "header": "content-type", "operation": "set", "value": "text/plain" }, { "header": "content-disposition", "operation": "remove" }] }, "condition": { "resourceTypes": ["main_frame"], "responseHeaders": [{ "header": "content-type", "values": ["text/csv*", "application/csv*", "text/tab-separated-values*"] }] } },
+  { "id": 2, "priority": 1, "action": { "type": "modifyHeaders", "responseHeaders": [{ "header": "content-type", "operation": "set", "value": "text/plain" }, { "header": "content-disposition", "operation": "remove" }] }, "condition": { "resourceTypes": ["main_frame"], "regexFilter": "\\.(?:mmd|mermaid)(?:\\?.*)?$" } }
 ]

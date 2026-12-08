@@ -1,6 +1,6 @@
 # FormaView
 
-Penampil JSON, Markdown, CSV, dan TSV dalam satu ekstensi Manifest V3. JSON dan Markdown memakai renderer [JSONView](https://github.com/bhollis/jsonview) dan [Markdown Viewer](https://github.com/simov/markdown-viewer). Target: Chrome/Chromium, Edge, dan Brave versi modern. Semua pemrosesan dokumen berlangsung lokal, tanpa backend.
+Penampil JSON, Markdown, CSV, TSV, dan flowchart (Mermaid) dalam satu ekstensi Manifest V3. JSON dan Markdown memakai renderer [JSONView](https://github.com/bhollis/jsonview) dan [Markdown Viewer](https://github.com/simov/markdown-viewer). Target: Chrome/Chromium, Edge, dan Brave versi modern. Semua pemrosesan dokumen berlangsung lokal, tanpa backend.
 
 ## Build dan pasang
 
@@ -27,6 +27,7 @@ Build memakai snapshot sumber lokal dan bundle resmi Markdown Viewer yang checks
 - **Pengaturan JSON:** tombol **Settings** pada dokumen JSON atau **JSON Settings** pada popup membuka tab JSON di halaman pengaturan gabungan. Pilih tema System/Light/Dark, ukuran font 10–32 px, collapse awal, dan tanda kutip nama properti. Klik **Save JSON settings**, lalu reload dokumen JSON; **Reset JSON settings** hanya mereset preferensi JSON, tidak mengubah Markdown.
 - **Salin dan pencarian JSON:** salin dokumen asli tanpa pembulatan angka, pilih properti untuk menyalin nilai/path, dan cari teks dengan navigasi hasil. Hasil dalam objek ter-collapse dibuka agar terlihat.
 - **CSV/TSV:** URL CSV/TSV ditampilkan sebagai tabel. Pilih delimiter dan apakah baris pertama merupakan header; lihat tabel atau sumber teks. Field berkutip, newline dalam field, dan kutip ganda didukung. Input rusak menampilkan error tanpa membuang sumber; sel tidak dieksekusi sebagai HTML atau formula. Untuk file lokal gunakan **Open CSV/TSV** pada popup atau kartu CSV/TSV di General: Chrome mengunduh URL `file:` CSV sebelum content script berjalan. File pilihan diproses lokal, tidak diunggah.
+- **Flowchart/Mermaid:** buka file `.mmd`/`.mermaid` lokal atau URL — diagram (flowchart, sequence, class, state, dan jenis Mermaid lain) dirender lokal menjadi SVG dengan tombol **Raw** untuk sumber aslinya. Blok ` ```mermaid ` di dalam Markdown juga ikut dirender otomatis, termasuk pada file lokal seperti README, tanpa perlu mengaktifkan opsi Mermaid Markdown terlebih dahulu (halaman tanpa fence Mermaid tidak memuat bundle Mermaid). Label dirender aman (`securityLevel: strict`): HTML dan skrip di dalam label tidak dijalankan. Sintaks salah menampilkan pesan error beserta sumber asli. File mandiri ini tidak ikut autoreload Markdown; reload halaman setelah mengubah file.
 - **Markdown lokal:** buka file `.md`/`.markdown` setelah izin file diaktifkan.
 - **Markdown remote:** klik ikon ekstensi → **Settings** → **Site Access**, tambahkan origin, kemudian reload dokumen. Default-nya hanya Markdown lokal yang aktif. Deteksi header dan pola path mengikuti pengaturan upstream.
 - **Tema, source view Markdown, compiler, syntax highlighting, ToC, Mermaid, MathJax, dan autoreload:** gunakan bagian Markdown pada popup/Settings FormaView. Autoreload dibatasi ke file lokal/localhost seperti upstream; konten Markdown disanitasi sebelum dimasukkan sebagai HTML.
@@ -36,9 +37,9 @@ Build memakai snapshot sumber lokal dan bundle resmi Markdown Viewer yang checks
 ## Izin dan keamanan
 
 - `webRequest`: mengenali tipe respons JSON tanpa mengubah isi request/response; juga membatasi autoreload Markdown remote.
-- `declarativeNetRequestWithHostAccess` (Chromium 128+): hanya respons main-frame CSV/TSV diubah menjadi teks biasa dan header download dilepas agar Chrome dapat menampilkan tabel, bukan mengunduhnya. Isi respons tidak diubah; HTML/JSON tidak dicocokkan aturan ini.
+- `declarativeNetRequestWithHostAccess` (Chromium 128+): hanya respons main-frame CSV/TSV dan file `.mmd`/`.mermaid` diubah menjadi teks biasa dan header download dilepas agar Chrome dapat menampilkan tabel/diagram, bukan mengunduhnya. Isi respons tidak diubah; HTML/JSON tidak dicocokkan aturan ini.
 - `storage`: pengaturan JSON dan Markdown tersinkronisasi secara terpisah, serta catatan deteksi JSON sementara.
-- `scripting`: memasukkan renderer Markdown pada dokumen yang sesuai.
+- `scripting`: memasukkan renderer Markdown dan flowchart pada dokumen yang sesuai.
 - `<all_urls>`: JSONView perlu membaca tipe respons dan merender JSON pada semua origin. Karena izin ini wajib untuk JSON, daftar **Site Access** Markdown mengatur aktivasi renderer Markdown, bukan pembatas izin host keseluruhan ekstensi. Pembatasan akses situs di Details browser tetap dihormati.
 - HTML dari Markdown melewati DOMPurify; script, event handler, iframe, form, style inline, dan URL berbahaya dihapus. Gambar/link remote di dokumen tetap bisa mengakses server asalnya. Tidak ada backend atau analitik tambahan.
 

@@ -1,13 +1,13 @@
 {
   "name": "formaview",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
-  "description": "FormaView: JSON, Markdown, CSV and TSV viewer for Chromium",
+  "description": "FormaView: JSON, Markdown, CSV, TSV and flowchart viewer for Chromium",
   "type": "module",
   "engines": { "node": ">=22" },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "check": "node --check scripts/build.mjs && node --check scripts/icons.mjs && node --check src/background.js && node --check src/inject.js && node --check src/sanitize.js && node --check src/json-toolbar.js && node --check src/json-tools.js && node --check src/json-settings.js && node --check src/options-json.js && node --check src/csv.js && node --check src/csv-parser.js && node --check tests/smoke.mjs",
+    "check": "node --check scripts/build.mjs && node --check scripts/icons.mjs && node --check src/background.js && node --check src/inject.js && node --check src/sanitize.js && node --check src/json-toolbar.js && node --check src/json-tools.js && node --check src/json-settings.js && node --check src/options-json.js && node --check src/csv.js && node --check src/csv-parser.js && node --check src/flowchart.js && node --check tests/smoke.mjs",
     "test": "node tests/formatter.mjs && node tests/json-tools.mjs && node tests/csv.mjs && node tests/smoke.mjs"
   },
   "devDependencies": {

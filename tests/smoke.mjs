@@ -22,9 +22,18 @@ const fixtures = {
   '/bad.csv': ['text/csv', 'name,value\n"unterminated,42'],
   '/html.csv': ['text/html', '<h1>Original CSV-named HTML</h1>'],
   '/json.csv': ['application/json', json],
+  '/flow.mmd': ['text/plain', 'flowchart LR\n  Alpha --> Beta\n  Beta --> Gamma'],
+  '/diagram.mermaid': ['text/plain', 'sequenceDiagram\n  Alice->>Bob: Halo'],
+  '/broken.mmd': ['text/plain', 'flowchart LR\n  Alpha -->\n'],
+  '/diagram.md': ['text/plain', '# Diagram\n\n```mermaid\nflowchart LR\n  Alpha --> Beta\n```\n'],
 };
 const server = createServer((request, response) => {
-  const fixture = fixtures[new URL(request.url, 'http://localhost').pathname];
+  const pathname = new URL(request.url, 'http://localhost').pathname;
+  if (pathname === '/download.mmd') {
+    response.writeHead(200, { 'Content-Type': 'application/octet-stream; charset=utf-8', 'Content-Disposition': 'attachment; filename="flow.mmd"' });
+    return response.end(fixtures['/flow.mmd'][1]);
+  }
+  const fixture = fixtures[pathname];
   response.writeHead(fixture ? 200 : 404, { 'Content-Type': (fixture?.[0] ?? 'text/plain') + '; charset=utf-8' });
   response.end(fixture?.[1] ?? 'Not found');
 });
@@ -122,6 +131,13 @@ try {
   }
   console.log('PASS Markdown, tables, fenced code and HTML sanitization');
   await page.screenshot({ path: root + 'dist/markdown-smoke.png', fullPage: true });
+  await visit('/readme.md');
+  assert.equal(await page.locator('code.mermaid svg').count(), 0);
+  await visit('/diagram.md');
+  await page.locator('code.mermaid svg').waitFor({ timeout: 15000 });
+  assert.match(await page.locator('code.mermaid svg').textContent(), /Alpha/);
+  assert.match(await page.locator('code.mermaid svg').textContent(), /Beta/);
+  console.log('PASS Mermaid fence in Markdown renders without the Markdown Mermaid setting');
 
   // Use the real popup controls; a new tab is active, so reload the document to observe persisted settings.
   const popup = await context.newPage();
@@ -140,6 +156,7 @@ try {
   for (const path of ['/notes.txt', '/page.md']) {
     await visit(path);
     assert.equal(await page.locator('#_html, #_markdown, #json').count(), 0);
+    assert.equal(await page.locator('.fv-flowchart-toolbar').count(), 0);
   }
   await visit('/json.md');
   await page.locator('#json').waitFor();
@@ -225,6 +242,27 @@ try {
   assert.equal(await page.getByRole('table').count(), 0);
   console.log('PASS CSV/TSV tables, quoted newlines, empty cells, header/delimiter/raw controls, malformed source and MIME isolation');
   console.log('PASS JSON Settings opens integrated options');
+  await visit('/flow.mmd');
+  await page.locator('.fv-flowchart-diagram svg').waitFor({ timeout: 15000 });
+  assert.match(await page.locator('.fv-flowchart-diagram svg').textContent(), /Alpha/);
+  assert.match(await page.locator('.fv-flowchart-diagram svg').textContent(), /Gamma/);
+  assert.equal(await page.locator('#_html, #_markdown, #json').count(), 0);
+  await page.getByRole('button', { name: 'Raw', exact: true }).click();
+  assert.equal(await page.getByLabel('Original source', { exact: true }).textContent(), fixtures['/flow.mmd'][1]);
+  await page.getByRole('button', { name: 'Formatted', exact: true }).click();
+  await page.screenshot({ path: root + 'dist/flowchart-smoke.png', fullPage: true });
+  await visit('/diagram.mermaid');
+  await page.locator('.fv-flowchart-diagram svg').waitFor({ timeout: 15000 });
+  assert.match(await page.locator('.fv-flowchart-diagram svg').textContent(), /Alice/);
+  await visit('/download.mmd');
+  await page.locator('.fv-flowchart-diagram svg').waitFor({ timeout: 15000 });
+  assert.match(await page.locator('.fv-flowchart-diagram svg').textContent(), /Alpha/);
+  console.log('PASS flowchart .mmd/.mermaid rendering, raw toggle, sequence diagram and download-header normalization');
+  await visit('/broken.mmd');
+  await page.getByRole('alert').filter({ hasText: 'Mermaid error:' }).waitFor();
+  assert.equal(await page.locator('.fv-flowchart-diagram svg').count(), 0);
+  assert.match(await page.getByLabel('Original source', { exact: true }).textContent(), /Alpha/);
+  console.log('PASS invalid flowchart shows error and preserves source');
   await settings.setViewportSize({ width: 390, height: 844 });
   await settings.getByRole('link', { name: 'General', exact: true }).click();
   await settings.getByRole('heading', { name: 'General', exact: true }).waitFor();
