@@ -34,6 +34,12 @@ Pengaturan JSON: `npm run check`, `npm run build`, `npm test` (24 uji formatter 
 
 Nama produk: **FormaView**. Direktori proyek: `formaview/`. Fitur bertanda selesai sudah diimplementasikan; pemeriksaan rilis dijalankan melalui skrip proyek.
 
+### Berikutnya
+- [ ] Uji kualitas sebelum rilis: autoreload pada localhost, aksesibilitas (navigasi keyboard, fokus, kontras palet gelap baru, Settings pada jendela sempit), fixture besar/bersarang, serta format ambigu/rusak untuk JSON, CSV/TSV, dan flowchart.
+- [ ] Naikkan versi paket/manifes dari 0.3.0 — tema terpusat, penyelarasan palet gelap, kontrol gelap, dan galeri gelap belum masuk bump versi — lalu siapkan paket ZIP rilis beserta petunjuk pembaruan.
+- [ ] Putuskan satu format untuk dievaluasi/diimplementasikan berikutnya: NDJSON, YAML, atau XML.
+- [ ] Bila dipilih setelahnya: kontrol aktif/nonaktif penampil per situs, ekspor/impor pengaturan, pintasan keyboard, dan bahasa Indonesia/Inggris pada antarmuka FormaView.
+
 ### Prioritas 1 — Identitas dan pengalaman dasar
 - [x] Ganti nama produk menjadi FormaView pada manifest, judul halaman, popup, Settings, dan README; pertahankan atribusi JSONView/Markdown Viewer.
 - [x] Buat ikon FormaView yang mudah dibedakan pada ukuran toolbar Chrome.
@@ -45,7 +51,7 @@ Nama produk: **FormaView**. Direktori proyek: `formaview/`. Fitur bertanda seles
 ### Prioritas 2 — Dukungan format baru (saran, perlu dipilih sebelum implementasi)
 - [x] Tambahkan penampil CSV/TSV: tabel, header, field berkutip dengan delimiter/newline, pilihan delimiter, sumber asli dan error; jangan mengambil alih HTML atau JSON.
 - [x] Tambahkan penampil flowchart/Mermaid mandiri (`.mmd`/`.mermaid`): render SVG lokal mengikuti tema sistem, toggle Raw, error mempertahankan sumber, dan normalisasi header unduhan remote; tanpa menambah izin baru.
-- [x] Pusatkan tema System/Light/Dark di tab General: tersinkron antara preferensi JSON dan tema UI Markdown (popup/halaman pengaturan), diikuti penampil CSV/TSV dan flowchart; perbaiki warna popup saat tema gelap; tema dokumen Markdown tetap terpisah.
+- [x] Pusatkan tema System/Light/Dark di tab General: tersinkron antara preferensi JSON dan tema UI Markdown (popup/halaman pengaturan), diikuti penampil CSV/TSV dan flowchart; perbaiki warna popup saat tema gelap; tema dokumen Markdown berpasangan (github ↔ github-dark, water ↔ water-dark) mengikuti Theme master, tema tanpa pasangan/custom tetap dipilih terpisah.
 - [ ] Evaluasi YAML: tampilan terstruktur, pesan kesalahan yang jelas, dan parsing aman tanpa tag eksekusi atau ekspansi alias tak terbatas.
 - [ ] Evaluasi XML: syntax highlighting dan collapse/expand tanpa mengambil alih HTML/SVG, tanpa memuat entitas atau resource eksternal.
 - [ ] Evaluasi JSON Lines/NDJSON: tampilkan record per baris dan kesalahan per record tanpa menggagalkan seluruh dokumen.
