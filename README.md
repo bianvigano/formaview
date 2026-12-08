@@ -27,8 +27,8 @@ Tangkapan layar diambil dari Chromium dengan ekstensi yang dimuat dari `dist/`, 
 | Format | Membuka | Kemampuan |
 | --- | --- | --- |
 | JSON | URL `application/json` / `application/*+json`, file `.json` | Collapse/expand, salin tanpa pembulatan angka, pencarian teks, tema dan ukuran font |
-| Markdown | File `.md`/`.markdown`; URL remote setelah origin ditambahkan di **Site Access** | ToC, source view, syntax highlighting, MathJax, autoreload lokal/localhost; blok Mermaid di dalamnya dirender otomatis |
-| CSV/TSV | URL `.csv`/`.tsv`; file lokal via **Open CSV/TSV** pada popup | Tabel interaktif: pilih delimiter dan baris header, lihat tabel atau sumber teks |
+| Markdown | File `.md`/`.markdown`; URL remote setelah origin ditambahkan di **Site Access** | ToC, source view, syntax highlighting, MathJax, autoreload lokal/localhost; blok Mermaid di dalamnya dirender otomatis; tema dokumen berpasangan (github ↔ github-dark, water ↔ water-dark) mengikuti Theme master |
+| CSV/TSV | URL `.csv`/`.tsv`; file lokal via **Open CSV/TSV** pada popup | Tabel interaktif: pilih delimiter dan baris header, lihat tabel atau sumber teks; mengikuti tema System/Light/Dark |
 | Flowchart | File atau URL `.mmd`/`.mermaid` | Diagram Mermaid menjadi SVG lokal (`securityLevel: strict`) mengikuti tema System/Light/Dark, tombol **Raw**, sintaks salah menampilkan sumber asli |
 
 ## Build dan pasang
