@@ -35,9 +35,10 @@ Pengaturan JSON: `npm run check`, `npm run build`, `npm test` (24 uji formatter 
 Nama produk: **FormaView**. Direktori proyek: `formaview/`. Fitur bertanda selesai sudah diimplementasikan; pemeriksaan rilis dijalankan melalui skrip proyek.
 
 ### Berikutnya
-- [ ] Uji kualitas sebelum rilis: autoreload pada localhost, aksesibilitas (navigasi keyboard, fokus, kontras palet gelap baru, Settings pada jendela sempit), fixture besar/bersarang, serta format ambigu/rusak untuk JSON, CSV/TSV, dan flowchart.
-- [ ] Naikkan versi paket/manifes dari 0.3.0 — tema terpusat, penyelarasan palet gelap, kontrol gelap, dan galeri gelap belum masuk bump versi — lalu siapkan paket ZIP rilis beserta petunjuk pembaruan.
-- [ ] Putuskan satu format untuk dievaluasi/diimplementasikan berikutnya: NDJSON, YAML, atau XML.
+- [x] Uji kualitas sebelum rilis: autoreload pada localhost, aksesibilitas (navigasi keyboard, fokus, kontras palet gelap baru, Settings pada jendela sempit), fixture besar/bersarang, serta format ambigu/rusak untuk JSON, CSV/TSV, dan flowchart.
+- [x] Naikkan versi paket/manifes ke 0.4.0 — tema terpusat, penyelarasan palet gelap, kontrol gelap, dan galeri gelap masuk rilis ini — lalu siapkan paket ZIP rilis (`dist/formaview-0.4.0.zip`, tanpa artefak smoke) beserta petunjuk pembaruan.
+- [x] Putuskan satu format untuk dievaluasi/diimplementasikan berikutnya: **NDJSON** — parsing per baris memakai ketelitian JSON yang sudah ada, tanpa dependensi baru; YAML membutuhkan parser baru plus risiko alias/tag, XML rawan entitas/resource eksternal dan tabrakan dengan HTML.
+- [ ] Implementasikan penampil NDJSON: satu record JSON per baris, error ditandai per baris tanpa menggagalkan dokumen, angka besar dipertahankan; deteksi lewat ekstensi `.ndjson`/`.jsonl` dan MIME terkait tanpa mengambil alih JSON biasa.
 - [ ] Bila dipilih setelahnya: kontrol aktif/nonaktif penampil per situs, ekspor/impor pengaturan, pintasan keyboard, dan bahasa Indonesia/Inggris pada antarmuka FormaView.
 
 ### Prioritas 1 — Identitas dan pengalaman dasar
@@ -63,10 +64,10 @@ Nama produk: **FormaView**. Direktori proyek: `formaview/`. Fitur bertanda seles
 - [ ] Siapkan paket ZIP rilis dan petunjuk pembaruan; evaluasi publikasi Chrome Web Store setelah nama, ikon, izin, dan kebijakan privasi siap.
 
 ### Kualitas sebelum rilis berikutnya
-- [ ] Uji autoreload pada localhost; pengujian sebelumnya baru membuktikan autoreload file lokal.
+- [x] Uji autoreload pada localhost; pengujian sebelumnya baru membuktikan autoreload file lokal. (Terbukti lewat polling konten upstream pada `http://127.0.0.1`.)
 - [ ] Uji navigasi keyboard, fokus, label pembaca layar, kontras, dan Settings pada jendela sempit.
 - [ ] Ukur renderer dengan fixture kecil yang mewakili dokumen besar/bersarang; tetapkan batas aman dan pesan yang jelas sebelum optimasi lebih jauh.
-- [ ] Uji setiap format baru terhadap MIME/path yang ambigu, input rusak, dan konten berbahaya; pertahankan JSON presisi besar dan sanitasi Markdown.
+- [x] Uji setiap format baru terhadap MIME/path yang ambigu, input rusak, dan konten berbahaya; pertahankan JSON presisi besar dan sanitasi Markdown.
 
 Urutan yang disarankan: identitas FormaView → rapikan Settings/popup → salin dan pencarian JSON → pilih satu format baru, mulai dari CSV/TSV. Hindari menambah semua parser sekaligus. Backend, akun, cloud sync, dan AI tidak dibutuhkan untuk fungsi penampil lokal saat ini.
 
@@ -79,3 +80,5 @@ Koreksi tema dari screenshot pengguna (2026-12-08): filter `invert()` mode gelap
 Penyelarasan palet gelap (2026-12-08): semua permukaan gelap kini satu keluarga GitHub-dark — latar `#0d1117`, permukaan `#161b22`, border `#30363d`, teks `#e6edf3`, muted `#8b949e`, aksen `#58a6ff`. JSON gelap kini memakai override (di `json-toolbar.js`, tanpa menyentuh CSS upstream) agar latar/teks/sintaks sekeluarga dengan Markdown `github-dark`; settings/popup/CSV/TSV/flowchart (termasuk variabel tema Mermaid) mengikuti token yang sama. Navbar pengaturan diperbaiki (`body.fv-settings .navbar` agar `filter: none` menang atas aturan upstream) dan `.m-select`/`.m-button` gelap diselaraskan. `npm run check`, `npm run build`, `npm test`, dan `node tests/optional.mjs` lulus; probe browser sekali pakai (dihapus) membuktikan computed `rgb(13,17,23)`/`rgb(22,27,34)`/`rgb(230,237,243)` konsisten di JSON, settings, dan CSV, navbar `filter: none`.
 
 Koreksi teks kontrol upstream (2026-12-08): teks input asal/URL yang sebelumnya hitam (`rgba(0,0,0,0.87)`) di atas gelap kini terang di `src/settings.css` (selector `.mdc-text-field__input` agar menang atas MDC, placeholder muted, caret aksen), track switch diberi latar `#30363d` (sebelumnya transparan), knob switch aktif aksen, teks error terang, dan `color-scheme: dark` dipasang pada halaman pengaturan/popup gelap agar widget native ikut gelap. Probe browser sekali pakai (dihapus) membuktikan computed input `rgb(230,237,243)`, caret `#58a6ff`, track switch `rgb(48,54,61)`; `npm run check`, `npm test`, dan `node tests/optional.mjs` lulus setelah edit terakhir.
+
+Hasil kualitas pra-rilis + versi 0.4.0 (2026-12-08): probe browser Chromium sekali pakai (dihapus) lulus 11/11 — autoreload localhost memperbarui heading tanpa navigasi; Settings 360px tanpa overflow horizontal (`scrollWidth` 360 = `innerWidth`); Tab menjangkau select dengan indikator fokus terlihat; JSON nested kedalaman 60 + 5000 item ter-render ±2,6 dtk (angka 30 digit utuh, collapse-all ±2 dtk); CSV 5000 baris ter-render penuh; flowchart 150 node menjadi SVG; HTML bernama `.json` tidak diambil alih; MIME JSON pada `.csv` dirender sebagai JSON; kutip CSV tak tertutup menampilkan sumber + `CSV/TSV error: Unclosed quoted field at end of document`; `.mmd` kosong menampilkan error tanpa SVG; HTML berisi teks flowchart tidak diubah. Kontras palet terhitung WCAG AA untuk teks normal pada semua pasangan utama (gelap: teks 16,02:1, muted 5,62–6,15:1, aksen 7,49:1; terang: teks 14,65:1). Versi paket/manifes naik ke 0.4.0 (`package.json` + `scripts/build.mjs`); `npm run check`, `npm run build`, `npm test` lulus sesudahnya. ZIP rilis `dist/formaview-0.4.0.zip` (2,4 MB, 538 file, manifes 0.4.0, terverifikasi `unzip -t`, tanpa `*-smoke.png`) disiapkan dari `dist/`; ZIP adalah artefak build (direktori `dist/` di-gitignore) dan belum dipublikasikan. Format berikutnya diputuskan: NDJSON.

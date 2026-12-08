@@ -51,7 +51,7 @@ await cp('src/csv-rules.json', 'dist/csv-rules.json');
 await cp('src/table.html', 'dist/table.html');
 const manifest = JSON.parse(await readFile(`${markdown}/manifest.chrome.json`, 'utf8'));
 Object.assign(manifest, {
-  name: 'FormaView', version: '0.3.0',
+  name: 'FormaView', version: '0.4.0',
   description: 'Read JSON, Markdown, CSV, TSV and Mermaid flowcharts in your browser. Structured views, search, copy and local rendering.',
   background: { service_worker: 'background.js' },
   default_locale: 'en',
