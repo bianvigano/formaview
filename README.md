@@ -2,6 +2,35 @@
 
 Penampil JSON, Markdown, CSV, TSV, dan flowchart (Mermaid) dalam satu ekstensi Manifest V3. JSON dan Markdown memakai renderer [JSONView](https://github.com/bhollis/jsonview) dan [Markdown Viewer](https://github.com/simov/markdown-viewer). Target: Chrome/Chromium, Edge, dan Brave versi modern. Semua pemrosesan dokumen berlangsung lokal, tanpa backend.
 
+## Tampilan
+Tangkapan layar diambil dari Chromium dengan ekstensi yang dimuat dari `dist/`.
+
+| ![JSON](docs/json.png) | ![Markdown dengan diagram Mermaid](docs/markdown-mermaid.png) |
+| --- | --- |
+| JSON: klik untuk collapse/expand; angka besar dipertahankan persis. | Markdown: blok Mermaid di dalamnya dirender otomatis tanpa mengaktifkan opsi Mermaid. |
+| ![CSV/TSV](docs/csv.png) | ![Flowchart](docs/flowchart.png) |
+| CSV/TSV dari file lokal: delimiter dan baris header dapat diatur. | File `.mmd`/`.mermaid` mandiri dirender menjadi SVG; tombol **Raw** menampilkan sumber. |
+
+## Daftar isi
+
+- [Tampilan](#tampilan)
+- [Fitur](#fitur)
+- [Build dan pasang](#build-dan-pasang)
+- [Penggunaan](#penggunaan)
+- [Izin dan keamanan](#izin-dan-keamanan)
+- [Troubleshooting](#troubleshooting)
+- [Pengembangan](#pengembangan)
+- [Atribusi](#atribusi)
+
+## Fitur
+
+| Format | Membuka | Kemampuan |
+| --- | --- | --- |
+| JSON | URL `application/json` / `application/*+json`, file `.json` | Collapse/expand, salin tanpa pembulatan angka, pencarian teks, tema dan ukuran font |
+| Markdown | File `.md`/`.markdown`; URL remote setelah origin ditambahkan di **Site Access** | ToC, source view, syntax highlighting, MathJax, autoreload lokal/localhost; blok Mermaid di dalamnya dirender otomatis |
+| CSV/TSV | URL `.csv`/`.tsv`; file lokal via **Open CSV/TSV** pada popup | Tabel interaktif: pilih delimiter dan baris header, lihat tabel atau sumber teks |
+| Flowchart | File atau URL `.mmd`/`.mermaid` | Diagram Mermaid menjadi SVG lokal (`securityLevel: strict`), tombol **Raw**, sintaks salah menampilkan sumber asli |
+
 ## Build dan pasang
 
 Prasyarat: Node.js 22+, npm, dan `unzip`.
@@ -43,6 +72,16 @@ Build memakai snapshot sumber lokal dan bundle resmi Markdown Viewer yang checks
 - `<all_urls>`: JSONView perlu membaca tipe respons dan merender JSON pada semua origin. Karena izin ini wajib untuk JSON, daftar **Site Access** Markdown mengatur aktivasi renderer Markdown, bukan pembatas izin host keseluruhan ekstensi. Pembatasan akses situs di Details browser tetap dihormati.
 - HTML dari Markdown melewati DOMPurify; script, event handler, iframe, form, style inline, dan URL berbahaya dihapus. Gambar/link remote di dokumen tetap bisa mengakses server asalnya. Tidak ada backend atau analitik tambahan.
 
+## Troubleshooting
+
+- **File lokal JSON/Markdown/flowchart tampil sebagai teks biasa:** aktifkan **Allow access to file URLs** pada Details ekstensi di `chrome://extensions`, lalu reload dokumen.
+- **CSV/TSV lokal tidak terbuka langsung:** Chrome mengunduh URL `file:` CSV sebelum ekstensi berjalan. Gunakan **Open CSV/TSV** pada popup atau kartu CSV/TSV di General; file pilihan diproses lokal dan tidak diunggah.
+- **Markdown remote tidak berubah:** tambahkan origin situs di **Settings → Site Access**, lalu reload dokumen. Default-nya hanya Markdown lokal yang aktif.
+- **Dokumen terender dua kali:** nonaktifkan ekstensi JSONView/Markdown Viewer lama; FormaView sudah memuat kedua renderer upstream.
+- **Diagram tidak berubah setelah file `.mmd` diubah:** file flowchart mandiri tidak ikut autoreload Markdown; reload halaman secara manual. Autoreload hanya berlaku untuk Markdown lokal/localhost bila diaktifkan.
+- **Markdown lokal belum ter-render pada pemuatan pertama:** reload halaman sekali.
+- **CSV/flowchart remote terunduh, bukan tampil:** aturan `declarativeNetRequestWithHostAccess` membutuhkan Chromium 128+; perbarui browser.
+
 ## Pengembangan
 
 - `src/`: adaptor background, injeksi berurutan, sanitasi, dan toolbar JSON.
@@ -52,6 +91,8 @@ Build memakai snapshot sumber lokal dan bundle resmi Markdown Viewer yang checks
 - `AGENTS.md`, `TODO.md`: aturan dan daftar pekerjaan, dibuat sebelum implementasi.
 
 `npm test` memakai Chromium bawaan Playwright dan profil sementara dalam proyek. Jika browser belum tersedia: `npx playwright install chromium`. Test memakai headless Chromium agar tidak menyentuh profil pengguna.
+
+`node tests/optional.mjs` menjalankan pemeriksaan tambahan untuk file lokal (JSON, Markdown, flowchart `.mmd`, pemilih file CSV/TSV) dan autoreload Markdown lokal.
 
 Firefox/Safari tidak ditargetkan oleh manifest build ini. Build Firefox memerlukan adaptor manifest/background tersendiri, bukan mengganti nama file manifest Chromium.
 
